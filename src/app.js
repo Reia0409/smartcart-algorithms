@@ -285,13 +285,24 @@
     $("live-status").textContent = message;
   }
 
+  // 목록을 새로 그려도 키보드 사용자는 같은 위치에서 다음 상품을 계속 처리할 수 있다.
+  function focusAfterChange(list, selector, index) {
+    const buttons = Array.from(list.querySelectorAll(selector));
+    const next = buttons.slice(index).find(button => !button.disabled);
+    const previous = buttons.slice(0, index).reverse().find(button => !button.disabled);
+    (next || previous || $("search")).focus();
+  }
+
   $("catalog-list").addEventListener("click", event => {
     const button = event.target.closest("button[data-add]");
     if (!button || button.disabled) return;
     const id = button.dataset.add;
+    const list = $("catalog-list");
+    const index = Array.from(list.querySelectorAll("[data-add]")).indexOf(button);
     rows.push({id, required:false, priority:3});
     renderCatalog();
     updatePlan();
+    if (event.detail === 0) focusAfterChange(list, "[data-add]", index);
     reportChange(byId.get(id).name + "을 장바구니에 담았습니다.");
   });
 
@@ -313,9 +324,11 @@
     const button = event.target.closest('button[data-action="remove"]');
     if (!button) return;
     const id = button.closest(".cart-row").dataset.id;
-    rows = rows.filter(row => row.id !== id);
+    const index = rows.findIndex(row => row.id === id);
+    rows.splice(index, 1);
     renderCatalog();
     updatePlan();
+    if (event.detail === 0) focusAfterChange($("cart-list"), ".remove", index);
     reportChange(byId.get(id).name + "을 장바구니에서 삭제했습니다.");
   });
 
@@ -325,7 +338,10 @@
     const amount = valid ? Number(text.replaceAll(",", "")) : NaN;
     budget = Number.isSafeInteger(amount) ? amount : null;
     $("budget").setAttribute("aria-invalid", String(budget === null));
-    $("budget-error").textContent = budget === null ? "0 이상의 정수 금액을 입력하세요." : "";
+    let message = "";
+    if (!valid) message = "0 이상의 정수 금액을 입력하세요.";
+    else if (budget === null) message = "예산은 " + money(Number.MAX_SAFE_INTEGER) + "까지 입력할 수 있습니다.";
+    $("budget-error").textContent = message;
     updatePlan();
   });
   $("budget").addEventListener("blur", () => { if (budget !== null) $("budget").value = String(budget); });

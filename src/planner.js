@@ -33,7 +33,7 @@
     if (requiredCost > budget) return {feasible: false, selectedIds: [], total: 0, score: 0, requiredCost};
 
     // 알고리즘/전략: 0/1 배낭 동적 계획법. minCost[s]는 선호도 s를 정확히 만드는 최소 가격.
-    // 예산이 커져도 열 개수는 선택 상품의 선호도 총합+1이다.
+    // 자료구조: 점수 인덱스 배열(minCost). 배열 길이는 예산과 무관하게 선택 상품의 선호도 총합+1이다.
     const maxScore = optional.reduce((sum, product) => sum + product.priority, 0);
     const minCost = new Float64Array(maxScore + 1).fill(Infinity);
     minCost[0] = 0;
