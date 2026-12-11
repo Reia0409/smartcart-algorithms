@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164d36">
+  <title>SmartCart · 이마트 왕십리점 장보기</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script src="data/wangsimni-prices.js" defer></script>
+  <script src="data/wangsimni-map.js" defer></script>
+  <script src="data/store.js" defer></script>
+  <script src="src/planner.js" defer></script>
+  <script src="src/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4.5h3l2.6 11.2h11.1l2.2-8.2H6.5M9.1 19.7h.1m8.9 0h.1"/><path d="m9.5 10.5 3.1 2.3 4-3.5"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 5v5h5M4.5 10a8 8 0 1 1 .9 6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14v10H6a3 3 0 0 1-3-3V7m18 6h-5v4h5z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 4.7 4.7"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4zM9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </defs></svg>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="brand" href="#plan" aria-label="SmartCart 플래너 홈"><span class="brand-mark"><svg class="icon"><use href="#i-cart"/></svg></span>SmartCart</a>
+      <nav class="main-nav" aria-label="주 메뉴"><a href="#plan">플래너</a><a href="#shopping">장바구니</a><a href="#catalog">상품 찾기</a></nav>
+      <button type="button" id="restore" class="restore"><svg class="icon"><use href="#i-restore"/></svg>예시 복원</button>
+    </div>
+  </header>
+  <main id="main" class="frame">
+    <section class="intro" id="plan" aria-labelledby="title">
+      <div><h1 id="title">이마트 왕십리점 장보기<span class="period">.</span></h1><p id="price-context"></p></div>
+      <div class="budget-control"><label for="budget"><svg class="icon"><use href="#i-wallet"/></svg>장보기 예산</label><div class="budget-value"><input id="budget" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="budget-error"><span>원</span></div><span id="budget-error" class="input-warning" role="status"></span></div>
+    </section>
+    <div class="overview">
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <div class="panel-top map-top"><div class="section-title"><svg class="icon"><use href="#i-map"/></svg><h2 id="map-title">매장 동선</h2></div>
+          <div class="segmented" role="group" aria-label="지도에 표시할 동선"><button type="button" id="mode-best" aria-pressed="true">최적 동선</button><button type="button" id="mode-base" aria-pressed="false">등록 순서</button></div>
+        </div>
+        <div class="map-canvas" tabindex="0" aria-label="왕십리점 식품·생활용품층 참고 지도"><svg id="store-map" viewBox="0 0 752 484" role="img" aria-label="왕십리점 2층 참고 지도"></svg></div>
+        <p class="map-pan-tip">지도를 좌우로 밀어 전체 구역을 볼 수 있습니다.</p>
+        <div class="map-caption"><div id="map-key"></div><span class="map-disclosure">통로 거리와 단축 거리는 모두 추정값입니다.</span></div>
+        <div id="itinerary" class="itinerary"></div>
+        <details class="map-source"><summary>지도와 거리의 근거</summary><p>2020년 연구에 실린 왕십리점 배치를 참고해 진열 구역과 연결 통로를 단순화했습니다. 상품 위치는 품목별로 배정한 대표 구역이며, 현재 매대와 다를 수 있습니다. 동선은 도식에 설정한 추정 거리로 계산합니다.</p><a href="https://www.kiid.or.kr/download/conference/2020f/part_10.pdf#page=12" target="_blank" rel="noopener">연구 배치도 · 그림 3 ↗</a> · <a href="https://eapp.emart.com/branch/view.do?id=1090" target="_blank" rel="noopener">왕십리점 공식 층별 안내 ↗</a></details>
+      </section>
+      <section class="summary" aria-labelledby="summary-title">
+        <div class="summary-heading"><div class="section-title"><svg class="icon"><use href="#i-bag"/></svg><h2 id="summary-title">추천 장바구니</h2></div><span id="summary-state" class="state-pill"></span></div>
+        <div id="summary-content"></div>
+      </section>
+    </div>
+    <div class="workspace">
+      <section id="shopping" class="panel list-panel" aria-labelledby="shopping-title">
+        <div class="panel-top"><div class="section-title"><h2 id="shopping-title">내 장바구니</h2><span class="count" id="cart-count">0</span></div><a class="quiet-link" href="#catalog">상품 담기 <span aria-hidden="true">↗</span></a></div>
+        <p class="panel-help">필수 상품을 먼저 담고, 선택 상품은 선호도 합계가 가장 높은 조합으로 추천합니다.</p>
+        <div id="cart-list"></div>
+      </section>
+      <section id="catalog" class="panel catalog-panel" aria-labelledby="catalog-title">
+        <div class="panel-top"><div class="section-title"><h2 id="catalog-title">상품 찾기</h2></div><span class="catalog-count" id="catalog-count"></span></div>
+        <div class="search-tools"><label class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" placeholder="상품명·제조사·품목 검색" aria-label="상품명, 제조사 또는 품목 검색"></label><select id="category" aria-label="진열 구역"><option value="">전체 구역</option></select></div>
+        <div id="catalog-list" class="catalog-list" tabindex="0" role="region" aria-label="검색 결과"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="frame"><span>SmartCart</span><span>가격 출처 · <a id="price-source" href="https://www.price.go.kr/" target="_blank" rel="noopener">한국소비자원 참가격 ↗</a></span></footer>
+  <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+  <noscript>장보기 플래너를 사용하려면 브라우저의 JavaScript를 켜세요.</noscript>
+</body>
+</html>
