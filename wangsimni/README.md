@@ -2,6 +2,12 @@
 
 왕십리점에서 조사된 실제 상품 319종으로 구매 목록을 만들고, 예산에 맞는 조합과 대표 진열 구역의 방문 순서를 확인할 수 있습니다.
 
+## 발표 자료
+
+- [왕십리점 발표 슬라이드 (PowerPoint)](presentation/SmartCart-Wangsimni.pptx)
+- [슬라이드별 발표 대본 (Word)](presentation/SmartCart-Wangsimni-Script.docx)
+- [왕십리점 시연 페이지 열기](https://reia0409.github.io/smartcart-algorithms/wangsimni/)
+
 ## 실행과 사용법
 
 `index.html`을 Edge 또는 Chrome에서 엽니다. `data`와 `src` 폴더를 함께 두면 인터넷이나 API 키 없이도 작동합니다.
